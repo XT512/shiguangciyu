@@ -6,6 +6,7 @@ const DEFAULT_STATE = {
   member: "dcx",
   goal: 20,
   rate: 0.85,
+  voiceMode: "examF",  // examF=听力腔·女声（默认） / examM=听力腔·男声 / member=成员音色
   words: {},      // word -> {right, wrong, seen}
   hearts: {},     // memberId -> 心动值
   letters: {},    // letter index -> 1
@@ -22,7 +23,9 @@ function loadState() {
     const raw = localStorage.getItem(STORE_KEY);
     if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
     const o = JSON.parse(raw);
-    return Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), o);
+    const merged = Object.assign(JSON.parse(JSON.stringify(DEFAULT_STATE)), o);
+    if (merged.voiceMode !== "member" && merged.voiceMode !== "examM") merged.voiceMode = "examF";
+    return merged;
   } catch (e) {
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
@@ -58,19 +61,73 @@ function esc(s) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
   });
 }
+/* 两套朗读方案：
+   examF/examM 四六级听力腔 —— 标准美音、匀速、平直语调，女声 / 男声两版
+   member      成员音色   —— 每位伴读一套音高与节奏，换人就换声音 */
+const EXAM_F = { gender: "f", pitch: 1.0, pace: 0.95, hints: ["Aria", "Jenny", "Emma", "Sonia", "Libby", "Hayley", "Heather", "Michelle", "Ana", "Samantha", "Zira", "Karen", "Moira", "Tessa"] };
+const EXAM_M = { gender: "m", pitch: 1.0, pace: 0.95, hints: ["Guy", "Brian", "Ryan", "Christopher", "David", "Mark", "Andrew", "Eric", "Roger", "Thomas", "Alex", "Fred"] };
+const EXAM_PROFILE = EXAM_F;
+const VOICE_PROFILE = {
+  mjq: { pitch: 0.90, pace: 0.94, hints: ["Guy", "David", "Christopher"] },
+  dcx: { pitch: 0.84, pace: 1.00, hints: ["Christopher", "Andrew", "Guy"] },
+  syx: { pitch: 1.12, pace: 0.98, hints: ["Eric", "Steffan", "Guy"] },
+  lyw: { pitch: 1.05, pace: 1.05, hints: ["Brian", "Andrew", "Guy"] },
+  zzy: { pitch: 0.96, pace: 0.90, hints: ["Roger", "Christopher", "Guy"] },
+  yhx: { pitch: 1.00, pace: 1.07, hints: ["Steffan", "Roger", "Guy"] },
+  hjl: { pitch: 1.08, pace: 1.00, hints: ["Ryan", "Eric", "Guy"] }
+};
+const MALE_KEYS = ["guy", "david", "mark", "christopher", "andrew", "brian", "eric", "roger", "steffan", "ryan", "thomas", "alex", "fred", "james", "jason", "tony"];
+const FEMALE_KEYS = ["aria", "jenny", "emma", "sonia", "libby", "hayley", "heather", "michelle", "ana", "samantha", "zira", "karen", "moira", "tessa", "priya", "linda", "susan", "hazel", "catherine", "female", "woman", "女"];
+
+function enVoices() {
+  const vs = window.speechSynthesis.getVoices() || [];
+  return vs.filter(function (v) { return /^en/i.test(v.lang); });
+}
+function pickVoice(profile) {
+  const list = enVoices();
+  if (!list.length) return null;
+  const hints = profile.hints || [];
+  for (let i = 0; i < hints.length; i++) {
+    const k = hints[i].toLowerCase();
+    for (let j = 0; j < list.length; j++) {
+      if (list[j].name.toLowerCase().indexOf(k) !== -1) return list[j];
+    }
+  }
+  const keys = profile.gender === "f" ? FEMALE_KEYS : profile.gender === "m" ? MALE_KEYS : [];
+  const byGender = list.filter(function (v) {
+    const n = v.name.toLowerCase();
+    return keys.some(function (k) { return n.indexOf(k) !== -1; });
+  });
+  if (byGender.length) return byGender[0];
+  const male = list.filter(function (v) {
+    const n = v.name.toLowerCase();
+    return MALE_KEYS.some(function (k) { return n.indexOf(k) !== -1; });
+  });
+  const pool = male.length ? male : list;
+  const idx = Math.max(0, MEMBERS.findIndex(function (x) { return x.id === st.member; }));
+  return pool[idx % pool.length];
+}
+function activeProfile() {
+  if (st.voiceMode === "member") return VOICE_PROFILE[st.member] || EXAM_F;
+  if (st.voiceMode === "examM") return EXAM_M;
+  return EXAM_F;
+}
 function speak(text) {
   if (!("speechSynthesis" in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US";
-    u.rate = st.rate || 0.85;
-    const vs = window.speechSynthesis.getVoices();
-    const v = vs.filter(function (x) { return /en[-_]US/i.test(x.lang); })[0] ||
-              vs.filter(function (x) { return /^en/i.test(x.lang); })[0];
-    if (v) u.voice = v;
-    window.speechSynthesis.speak(u);
-  } catch (e) {}
+  const p = activeProfile();
+  const run = function () {
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const v = pickVoice(p);
+      u.lang = v ? v.lang : "en-US";
+      u.rate = Math.min(1.4, Math.max(0.5, (st.rate || 0.85) * (p.pace || 1)));
+      u.pitch = p.pitch || 1;
+      if (v) u.voice = v;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+  if (!enVoices().length) setTimeout(run, 400); else run();
 }
 if ("speechSynthesis" in window) {
   window.speechSynthesis.onvoiceschanged = function () { window.speechSynthesis.getVoices(); };
@@ -367,7 +424,7 @@ function renderSummary() {
   document.getElementById("wordCard").innerHTML =
     '<div class="summary">' +
       '<p class="sm-title">' + esc(m.call) + " · 今日完成</p>" +
-      '<p class="sm-rate">' + rate + '%</p>' +
+      '<p class="sm-rate">' + rate + "%</p>" +
       '<p class="sm-sub">' + esc(word) + "</p>" +
       '<div class="sm-stats">' +
         "<div><b>" + total + "</b><span>本轮词数</span></div>" +
@@ -504,6 +561,10 @@ function renderMe() {
   document.querySelectorAll("#rateSeg button").forEach(function (b) {
     b.classList.toggle("on", Math.abs(parseFloat(b.dataset.rate) - st.rate) < 0.01);
     b.onclick = function () { st.rate = parseFloat(b.dataset.rate); save(); renderMe(); };
+  });
+  document.querySelectorAll("#voiceSeg button").forEach(function (b) {
+    b.classList.toggle("on", b.dataset.v === st.voiceMode);
+    b.onclick = function () { st.voiceMode = b.dataset.v; save(); renderMe(); };
   });
   document.getElementById("memberSeg").innerHTML = MEMBERS.map(function (m) {
     return '<button data-m="' + m.id + '"' + (m.id === st.member ? ' class="on"' : "") + ">" + m.name + "</button>";
