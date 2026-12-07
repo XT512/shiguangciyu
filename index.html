@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拾光词屿 · 时代少年团背单词</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+/* 图片缺失时优雅降级：隐藏破损图，露出首字/渐变占位（须在 body 图片加载前注册） */
+document.addEventListener("error", function (e) {
+  var t = e.target;
+  if (t && t.tagName === "IMG") { t.classList.add("img-missing"); }
+}, true);
+</script>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ===== 顶栏 ===== -->
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">拾光词屿</span>
+        <span class="brand-sub">SHIGUANG CIYU · 时代少年团背单词</span>
+      </div>
+      <div class="topbar-right">
+        <span id="todayText">2026.12.07</span>
+        <span class="chip-day">连续打卡 <b id="streakText">0</b> 天</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+
+      <!-- ===== 视图：首页 ===== -->
+      <section class="view active" id="view-home">
+        <div class="hero">
+          <div class="hero-left">
+            <div class="hero-portrait" id="heroPortrait">
+              <img src="assets/members/mjq.jpg" alt="马嘉祺">
+              <img src="assets/members/dcx.jpg" alt="丁程鑫">
+              <img src="assets/members/syx.jpg" alt="宋亚轩">
+              <img src="assets/members/lyw.jpg" alt="刘耀文">
+              <img src="assets/members/zzy.jpg" alt="张真源">
+              <img src="assets/members/yhx.jpg" alt="严浩翔">
+              <img src="assets/members/hjl.jpg" alt="贺峻霖">
+            </div>
+            <p class="eyebrow" id="heroEyebrow">TODAY'S COMPANION</p>
+            <h1 class="hero-name" id="heroName">丁程鑫</h1>
+            <p class="hero-en" id="heroEn">DING CHENG XIN · YOUR DAILY COMPANION</p>
+            <p class="hero-quote" id="heroQuote">记不住的词会再来找你，直到你认得它。</p>
+            <div class="hero-tags" id="heroTags"></div>
+          </div>
+
+          <aside class="plan">
+            <p class="card-label">今日学习计划</p>
+            <div class="plan-num">
+              <span class="done" id="planDone">0</span>
+              <span class="slash">/</span>
+              <span class="goal" id="planGoal">20</span>
+              <span class="unit">词</span>
+            </div>
+            <div class="bar"><i id="planBar"></i></div>
+            <button class="btn-primary" id="btnStart"><span>开始今日学习</span><span>→</span></button>
+            <div class="plan-sub">
+              <button id="btnReview">复习错词 <em id="wrongCount">0</em></button>
+              <button id="btnJumpLib">浏览词库</button>
+            </div>
+            <div class="plan-foot">
+              <div><span>今日正确率</span><b id="planAcc">--</b></div>
+              <div><span>词库剩余</span><b id="planLeft">120</b></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="member-strip" id="memberStrip"></div>
+
+        <div class="grid2">
+          <div class="card theater-entry" id="theaterEntry">
+            <div class="theater-thumb"><img src="assets/letter2-radio.jpg" alt="深夜电台"></div>
+            <div class="theater-copy">
+              <p class="card-label">心动剧场</p>
+              <h3>七封信 · 七个夜晚</h3>
+              <p>从秋日教室到凌晨四点的街。背累了就合上书，听一分钟雨。</p>
+              <span class="go">进入剧场</span>
+            </div>
+          </div>
+          <div class="card">
+            <p class="card-label">学习档案</p>
+            <div class="stats-grid">
+              <div class="stat"><b id="statLearned">0</b><span>已学单词</span></div>
+              <div class="stat"><b id="statMastered">0</b><span>已掌握</span></div>
+              <div class="stat"><b id="statAcc">--</b><span>正确率</span></div>
+              <div class="stat"><b id="statHeart">0</b><span>心动值</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 视图：背单词 ===== -->
+      <section class="view" id="view-study">
+        <div class="study-head">
+          <span class="left" id="studyMode">DAILY PRACTICE</span>
+          <span class="right"><b id="studyIdx">0</b> / <span id="studyTotal">0</span> · <span id="studyUnitLabel">四六级核心词</span></span>
+        </div>
+        <div class="word-card" id="wordCard">
+          <p class="word-unit" id="wordUnit">UNIT 01 · 启程</p>
+          <h2 class="word-text" id="wordText">consider</h2>
+          <div class="phon">
+            <button class="icon-btn" id="btnSpeak" title="朗读">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>
+            </button>
+            <span id="wordPhon">/kənˈsɪdə(r)/</span>
+          </div>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="heart-row">
+            <div class="heart-left">
+              <span>心动值</span><b id="heartNum">0</b>
+              <span class="heart-bar"><i id="heartBar"></i></span>
+            </div>
+            <button class="skip" id="btnSkip">跳过这个词 →</button>
+          </div>
+        </div>
+        <div class="member-line">
+          <span class="avatar" id="lineAvatar">丁</span>
+          <p id="lineText">选一个你认为对的释义吧，<em>程鑫</em>在这儿等你。</p>
+        </div>
+      </section>
+
+      <!-- ===== 视图：词库 ===== -->
+      <section class="view" id="view-library">
+        <h2 class="page-title">词库</h2>
+        <p class="page-desc">CET-4 / CET-6 · 120 WORDS · 6 UNITS</p>
+        <div class="lib-units" id="unitTabs"></div>
+        <div class="lib-list" id="libList"></div>
+      </section>
+
+      <!-- ===== 视图：心动剧场 ===== -->
+      <section class="view" id="view-theater">
+        <h2 class="page-title">心动剧场</h2>
+        <p class="page-desc">SEVEN LETTERS · 原创虚构设定</p>
+        <div class="theater-wrap">
+          <div class="letter-list" id="letterList"></div>
+          <div class="reader">
+            <div class="reader-visual" id="readerVisual">
+              <img class="letter-img" src="assets/letter1-classroom.jpg" alt="秋日教室">
+              <img class="letter-img" src="assets/letter2-radio.jpg" alt="深夜电台">
+              <img class="letter-img" src="assets/letter3-sea.jpg" alt="夏末海岸">
+              <img class="letter-img" src="assets/letter4-rooftop.jpg" alt="黄昏天台">
+              <img class="letter-img" src="assets/letter5-cafe.jpg" alt="冬日咖啡馆">
+              <img class="letter-img" src="assets/letter6-street.jpg" alt="凌晨街道">
+              <img class="letter-img" src="assets/letter7-library.jpg" alt="清晨图书馆">
+              <span class="reader-no" id="readerNo">01</span>
+            </div>
+            <div class="reader-body">
+              <h3 class="reader-title" id="readerTitle">写给开学的信</h3>
+              <p class="reader-meta" id="readerMeta">LETTER 01 · 马嘉祺</p>
+              <p class="reader-text" id="readerText"></p>
+              <div class="reader-foot">
+                <div class="dots" id="readerDots"></div>
+                <div class="reader-nav">
+                  <button id="btnPrev">上一封</button>
+                  <button id="btnNext">下一封</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 视图：我的 ===== -->
+      <section class="view" id="view-me">
+        <h2 class="page-title">我的</h2>
+        <p class="page-desc">YOUR PROGRESS · 本地保存，不上传云端</p>
+        <div class="me-grid">
+          <div class="card">
+            <h3 class="me-card-title">学习总览</h3>
+            <div class="kv"><span>已学单词</span><b id="meLearned">0</b></div>
+            <div class="kv"><span>已掌握</span><b id="meMastered">0</b></div>
+            <div class="kv"><span>累计作答</span><b id="meAnswered">0</b></div>
+            <div class="kv"><span>总正确率</span><b id="meAcc">--</b></div>
+            <div class="kv"><span>连续打卡</span><b id="meStreak">0 天</b></div>
+            <div class="kv"><span>心动值</span><b id="meHeart">0</b></div>
+            <div class="kv"><span>读完信件</span><b id="meLetters">0 / 7</b></div>
+          </div>
+          <div class="card">
+            <h3 class="me-card-title">偏好设置</h3>
+            <div class="setting-row"><span>每日目标</span><div class="seg" id="goalSeg">
+              <button data-goal="10">10 词</button><button data-goal="20">20 词</button><button data-goal="30">30 词</button>
+            </div></div>
+            <div class="setting-row"><span>当前伴读</span><div class="seg" id="memberSeg"></div></div>
+            <div class="setting-row"><span>朗读语速</span><div class="seg" id="rateSeg">
+              <button data-rate="0.7">慢</button><button data-rate="0.85">正常</button><button data-rate="1.05">快</button>
+            </div></div>
+            <div class="setting-row"><span>学习进度</span><button class="danger" id="btnReset">清空进度</button></div>
+            <p class="note">进度保存在这台电脑的浏览器里。换浏览器或清理缓存后会重新计算。</p>
+          </div>
+        </div>
+        <p class="note">原创心动剧场与人物设定均为虚构创作，仅用于学习陪伴，不代表艺人本人言行。</p>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>拾光词屿 · 自己给自己造一个愿意打开的学习角落</p>
+    </div>
+  </footer>
+
+  <!-- ===== 底部导航 ===== -->
+  <nav class="tabbar">
+    <div class="tabbar-inner">
+      <button class="tab on" data-view="home">
+        <svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v9h12v-9"/></svg><span>首页</span>
+      </button>
+      <button class="tab" data-view="library">
+        <svg viewBox="0 0 24 24"><path d="M5 5h5v14H5z"/><path d="M14 5h5v14h-5z"/></svg><span>词库</span>
+      </button>
+      <button class="tab" data-view="study">
+        <svg viewBox="0 0 24 24"><path d="M4 6h7v13H4z"/><path d="M13 6h7v13h-7z"/><path d="M11 6c1-2 2-2 2 0"/></svg><span>背单词</span>
+      </button>
+      <button class="tab" data-view="theater">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16v11H4z"/><path d="M8 7V5h8v2"/><path d="M9 12h6"/></svg><span>剧场</span>
+      </button>
+      <button class="tab" data-view="me">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M5.5 19c1.2-3.4 3.6-5 6.5-5s5.3 1.6 6.5 5"/></svg><span>我的</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
