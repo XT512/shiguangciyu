@@ -192,11 +192,14 @@ document.addEventListener("error", function (e) {
               <button data-goal="10">10 词</button><button data-goal="20">20 词</button><button data-goal="30">30 词</button>
             </div></div>
             <div class="setting-row"><span>当前伴读</span><div class="seg" id="memberSeg"></div></div>
+            <div class="setting-row"><span>朗读音色</span><div class="seg" id="voiceSeg">
+              <button data-v="examF">听力女声</button><button data-v="examM">听力男声</button><button data-v="member">成员音色</button>
+            </div></div>
             <div class="setting-row"><span>朗读语速</span><div class="seg" id="rateSeg">
               <button data-rate="0.7">慢</button><button data-rate="0.85">正常</button><button data-rate="1.05">快</button>
             </div></div>
             <div class="setting-row"><span>学习进度</span><button class="danger" id="btnReset">清空进度</button></div>
-            <p class="note">进度保存在这台电脑的浏览器里。换浏览器或清理缓存后会重新计算。</p>
+            <p class="note">进度保存在这台电脑的浏览器里。换浏览器或清理缓存后会重新计算。<br>朗读默认是四六级听力女声（标准美音、匀速、平直语调）；想换男声或成员各自的音色，在「朗读音色」里切。</p>
           </div>
         </div>
         <p class="note">原创心动剧场与人物设定均为虚构创作，仅用于学习陪伴，不代表艺人本人言行。</p>
